@@ -13,6 +13,10 @@ providers:
     base_url_suffix: openai/v1/
     api_key_env: AZURE_AI_SWE_API_KEY
     api_key_header: api-key
+  alibaba:
+    base_url_env: ALIBABA_API_BASE_URL   # OpenAI-compatible endpoint, ends in /compatible-mode/v1
+    base_url_suffix: ""
+    api_key_env: ALIBABA_API_KEY
 
 models:
   Kimi-K2.6:
@@ -31,6 +35,13 @@ models:
     price_per_1m: {input: 5.00, output: 30.00}
     deployments:
       - {provider: azure_eastus2, name: gpt-5.6-sol, rpm: 225, tpm: 225000}  # Azure: 250 / 250K per minute
+  qwen3.8-max:
+    version: "2026-12"
+    license: proprietary
+    price_per_1m: {input: 1.20, output: 6.00}  # estimate; Alibaba Model Studio token plan
+    max_concurrency: 4
+    deployments:
+      - {provider: alibaba, name: qwen3.8-max, rpm: 60, tpm: 200000}
 
 # Which model plays which role. Models whose outputs become training data must have a license that allows
 # training other models on them; proprietary models only score outputs and serve as baselines.
@@ -40,6 +51,7 @@ roles:
   customer_sim: Kimi-K2.6
   eval_judge: gpt-5.6-sol
   hosted_baseline: gpt-5.6-sol
+  second_rater: qwen3.8-max      # independent check of eval_judge
 
 cache_dir: .cache/llm
 ledger_path: runs/cost_ledger.jsonl

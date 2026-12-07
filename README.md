@@ -112,10 +112,13 @@ The final model is the DPO adapter merged into the SFT model.
   judge sees the sources but not which system answered. Q&A is judged on 585 items (100 per question type,
   85 conflict items exist), identical for every system.
 - **Judge check.** On 100 answers from 9 different models, the judge was compared with a second,
-  independent LLM judge (Qwen3.8-Max). Quadratic weighted kappa: grounding 0.74, citation support 0.69,
-  answerability 0.67; 91-93% of scores within one point; model ranking Spearman 0.82. This is agreement
-  between two LLMs, not human agreement. The check also exposed a rubric bug: empty answers got 1 on every
-  criterion. That was fixed, and empty answers are now reported as their own metric.
+  independent LLM judge (Qwen3.8-Max). Quadratic weighted kappa: grounding 0.86, citation support 0.82,
+  answerability 0.61; 98%, 95% and 83% of scores within one point; model ranking Spearman 0.88.
+  Answerability is the weakest criterion. Most large gaps are answers that say the sources lack the
+  information but still flag the question as answerable (our judge gives 1, Qwen 3-4), or that leave out
+  a relevant review (Qwen 3, our judge 5). This is agreement between two LLMs, not human agreement.
+  The check also exposed a rubric bug: empty answers got 1 on every criterion. That was fixed, and empty
+  answers are now reported as their own metric.
   [`results/judge_agreement_second_llm.json`](results/judge_agreement_second_llm.json)
 
 Full numbers: [`results/test_scores_auto.jsonl`](results/test_scores_auto.jsonl) and

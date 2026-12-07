@@ -2,36 +2,38 @@
   "reference_rater": "Qwen3.8-Max (second LLM judge, not a human)",
   "judge": "gpt-5.6-sol",
   "items": 100,
+  "models": 9,
+  "model_ranking_spearman": 0.883,
   "criteria": {
     "grounding": {
       "n": 100,
-      "exact": 0.69,
-      "within_1": 0.91,
-      "spearman": 0.756,
-      "qwk": 0.744,
-      "perfect_vs_not_agreement": 0.85,
-      "mean_a": 4.07,
-      "mean_b": 4.22
+      "exact": 0.64,
+      "within_1": 0.98,
+      "spearman": 0.815,
+      "qwk": 0.856,
+      "perfect_vs_not_agreement": 0.84,
+      "mean_a": 4.1,
+      "mean_b": 4.04
     },
     "citation_support": {
       "n": 100,
-      "exact": 0.61,
-      "within_1": 0.91,
-      "spearman": 0.736,
-      "qwk": 0.691,
-      "perfect_vs_not_agreement": 0.84,
-      "mean_a": 3.94,
-      "mean_b": 4.06
+      "exact": 0.66,
+      "within_1": 0.95,
+      "spearman": 0.808,
+      "qwk": 0.816,
+      "perfect_vs_not_agreement": 0.85,
+      "mean_a": 3.87,
+      "mean_b": 3.83
     },
     "answerability": {
       "n": 100,
-      "exact": 0.84,
-      "within_1": 0.93,
-      "spearman": 0.452,
-      "qwk": 0.674,
-      "perfect_vs_not_agreement": 0.85,
-      "mean_a": 4.63,
-      "mean_b": 4.65
+      "exact": 0.63,
+      "within_1": 0.83,
+      "spearman": 0.581,
+      "qwk": 0.611,
+      "perfect_vs_not_agreement": 0.77,
+      "mean_a": 4.29,
+      "mean_b": 4.27
     }
   }
 }
