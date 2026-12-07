@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets
+.env
+
+# Large or regenerable artifacts
+.cache/
+runs/
+mlruns/
+/outputs/
+data/generated/
+models/

@@ -1,0 +1,14 @@
+{
+  "file": "kimi-reference_test.jsonl",
+  "qa": {},
+  "qa_by_type": {},
+  "summary": {
+    "faithfulness": 3.94,
+    "citation_support": 4.17,
+    "coverage": 4.325,
+    "balance": 4.58,
+    "all_5_share": 0.065,
+    "n": 200
+  },
+  "failed": 0
+}

@@ -1,0 +1,19 @@
+{
+  "conversations": 60,
+  "errors": 0,
+  "task_success": 0.9,
+  "target_shown": 1.0,
+  "answered_target": 1.0,
+  "ended_by_customer": 1.0,
+  "mean_customer_turns": 3.62,
+  "mean_searches": 1.1,
+  "judge_final_answer": {
+    "grounding": 4.617,
+    "citation_support": 4.5,
+    "answerability": 4.95,
+    "completeness": 4.083,
+    "conciseness": 4.917,
+    "all_5_share": 0.517,
+    "n": 60
+  }
+}

@@ -1,0 +1,35 @@
+[project]
+name = "commerce-llm-lab"
+version = "0.1.0"
+description = "Post-training a small open-weight LLM for e-commerce tasks, with honest evaluation."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openai>=1.60",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "modal>=1.7.0",
+    "langgraph==1.2.23",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/commerce_llm_lab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110

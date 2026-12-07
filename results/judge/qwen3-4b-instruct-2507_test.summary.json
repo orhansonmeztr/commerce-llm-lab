@@ -1,0 +1,77 @@
+{
+  "file": "qwen3-4b-instruct-2507_test.jsonl",
+  "qa": {
+    "grounding": 4.287,
+    "citation_support": 4.306,
+    "answerability": 4.74,
+    "completeness": 3.745,
+    "conciseness": 4.474,
+    "all_5_share": 0.27,
+    "n": 585
+  },
+  "qa_by_type": {
+    "conflict": {
+      "grounding": 4.118,
+      "citation_support": 4.494,
+      "answerability": 4.835,
+      "completeness": 4.094,
+      "conciseness": 4.624,
+      "all_5_share": 0.282,
+      "n": 85
+    },
+    "listing": {
+      "grounding": 4.72,
+      "citation_support": 4.7,
+      "answerability": 4.76,
+      "completeness": 4.41,
+      "conciseness": 4.81,
+      "all_5_share": 0.7,
+      "n": 100
+    },
+    "mixed": {
+      "grounding": 3.78,
+      "citation_support": 3.93,
+      "answerability": 4.85,
+      "completeness": 3.54,
+      "conciseness": 4.39,
+      "all_5_share": 0.13,
+      "n": 100
+    },
+    "opinion": {
+      "grounding": 4.03,
+      "citation_support": 3.88,
+      "answerability": 5.0,
+      "completeness": 3.98,
+      "conciseness": 4.37,
+      "all_5_share": 0.07,
+      "n": 100
+    },
+    "reviews": {
+      "grounding": 4.31,
+      "citation_support": 4.41,
+      "answerability": 4.92,
+      "completeness": 4.15,
+      "conciseness": 4.7,
+      "all_5_share": 0.41,
+      "n": 100
+    },
+    "unanswerable": {
+      "grounding": 4.74,
+      "citation_support": 4.45,
+      "answerability": 4.09,
+      "completeness": 2.35,
+      "conciseness": 3.97,
+      "all_5_share": 0.03,
+      "n": 100
+    }
+  },
+  "summary": {
+    "faithfulness": 3.58,
+    "citation_support": 3.255,
+    "coverage": 4.07,
+    "balance": 4.21,
+    "all_5_share": 0.015,
+    "n": 200
+  },
+  "failed": 0
+}

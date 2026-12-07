@@ -1,0 +1,72 @@
+{
+  "products": 1994,
+  "products_per_split": {
+    "train": 1594,
+    "val": 200,
+    "test": 200
+  },
+  "categories": 10,
+  "product_types": 200,
+  "reviews": 15775,
+  "reviews_per_product": {
+    "mean": 7.91,
+    "min": 2,
+    "max": 14
+  },
+  "rating_distribution": {
+    "1": 1806,
+    "2": 1403,
+    "3": 1915,
+    "4": 3571,
+    "5": 7080
+  },
+  "review_words_median": 55,
+  "price_usd": {
+    "min": 1.19,
+    "median": 38.0,
+    "max": 5495
+  },
+  "qa_items_generated": 11964,
+  "qa_items_verified": 11675,
+  "qa_verified_rate_by_type": {
+    "conflict": 1.0,
+    "listing": 0.996,
+    "mixed": 0.996,
+    "opinion": 0.999,
+    "reviews": 0.995,
+    "unanswerable": 0.897
+  },
+  "qa_per_split": {
+    "train": 9328,
+    "val": 1176,
+    "test": 1171
+  },
+  "qa_answerable_share": 0.807,
+  "summaries": 1994,
+  "relevance_queries": 995,
+  "relevance_queries_per_split": {
+    "train": 795,
+    "test": 100,
+    "val": 100
+  },
+  "relevance_pairs_generated": 19870,
+  "relevance_pairs_agreed": 18437,
+  "relevance_label_distribution": {
+    "exact": 4553,
+    "substitute": 4505,
+    "irrelevant": 9014,
+    "complement": 365
+  },
+  "sft_examples": {
+    "train": {
+      "qa": 9328,
+      "summary": 1594,
+      "relevance": 4731
+    },
+    "val": {
+      "qa": 1176,
+      "relevance": 587,
+      "summary": 200
+    }
+  }
+}

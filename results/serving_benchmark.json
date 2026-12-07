@@ -1,0 +1,46 @@
+[
+  {
+    "name": "awq",
+    "gpu": "NVIDIA L4",
+    "weights_gb": 2.67,
+    "latency_p50_s": 1.048,
+    "latency_p95_s": 1.915,
+    "single_stream_tok_per_s": 72.3,
+    "batch_requests": 1171,
+    "batch_req_per_s": 7.74,
+    "batch_out_tok_per_s": 586.0
+  },
+  {
+    "name": "bf16",
+    "gpu": "NVIDIA L4",
+    "weights_gb": 8.04,
+    "latency_p50_s": 2.698,
+    "latency_p95_s": 5.315,
+    "single_stream_tok_per_s": 28.8,
+    "batch_requests": 1171,
+    "batch_req_per_s": 7.34,
+    "batch_out_tok_per_s": 569.7
+  },
+  {
+    "name": "awq",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "weights_gb": 2.67,
+    "latency_p50_s": 0.382,
+    "latency_p95_s": 0.669,
+    "single_stream_tok_per_s": 192.8,
+    "batch_requests": 1171,
+    "batch_req_per_s": 15.84,
+    "batch_out_tok_per_s": 1192.7
+  },
+  {
+    "name": "bf16",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "weights_gb": 8.04,
+    "latency_p50_s": 0.919,
+    "latency_p95_s": 1.758,
+    "single_stream_tok_per_s": 86.5,
+    "batch_requests": 1171,
+    "batch_req_per_s": 15.22,
+    "batch_out_tok_per_s": 1176.7
+  }
+]

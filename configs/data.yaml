@@ -1,0 +1,59 @@
+# Synthetic catalog generation settings.
+seed: 1234
+out_dir: data/generated/v1
+
+categories:
+  - Kitchen & Dining
+  - Home & Furniture
+  - Audio & Headphones
+  - Computers & Accessories
+  - Sports & Outdoors
+  - Clothing & Shoes
+  - Beauty & Personal Care
+  - Toys & Games
+  - Pet Supplies
+  - Garden & Tools
+
+subcategories_per_category: 20
+products_per_subcategory: 10
+
+generation:
+  reasoning_effort: none
+  max_completion_tokens: 6000
+  max_attempts: 4          # re-sample with a new cache salt when output fails validation
+
+reviews:
+  count_range: [2, 14]     # some products have few reviews, so many questions cannot be answered
+  # Rating distributions by latent product quality (ratings 1..5). Real review sites are J-shaped.
+  quality_weights: {good: 0.55, mixed: 0.30, poor: 0.15}
+  rating_weights:
+    good:  [0.04, 0.03, 0.06, 0.22, 0.65]
+    mixed: [0.12, 0.13, 0.25, 0.28, 0.22]
+    poor:  [0.40, 0.20, 0.17, 0.13, 0.10]
+  length_weights: {short: 0.35, medium: 0.45, long: 0.20}
+  personas:
+    - first-time buyer of this kind of product
+    - experienced or professional user
+    - bought it as a gift
+    - returned the item or asked for a refund
+    - compares it with a product they owned before
+    - writes in simple English as a non-native speaker
+    - very terse, writes almost nothing
+    - parent buying for their family
+    - cares mostly about price and value
+    - updates the review after weeks of use
+  noise:                   # independent probabilities per review
+    typos: 0.15
+    off_topic: 0.08        # mostly about shipping, packaging or the seller, not the product
+    contradicts_listing: 0.08  # claims something that disagrees with a spec on the product page
+    mentions_unlisted_detail: 0.25  # mentions a concrete detail that is not on the product page
+
+qa:
+  annotation: {reasoning_effort: none, max_completion_tokens: 6000}
+  verification: {reasoning_effort: none, max_completion_tokens: 4000}
+  max_attempts: 4
+
+relevance:
+  queries: {reasoning_effort: none, max_completion_tokens: 2000}
+  labels: {reasoning_effort: none, max_completion_tokens: 3000}
+  max_attempts: 4

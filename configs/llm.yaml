@@ -1,0 +1,48 @@
+# LLM endpoints, model roles and cost control.
+# Prices in USD per 1M tokens (Azure retail list prices, global deployment, December 2026). They are used
+# only for the cost ledger and the spending cap. gpt-5.6-sol is set above list price to stay on the safe side.
+
+providers:
+  azure_eastus2:
+    base_url_env: AZURE_AI_ENDPOINT   # e.g. https://<account>.cognitiveservices.azure.com/
+    base_url_suffix: openai/v1/
+    api_key_env: AZURE_AI_API_KEY
+    api_key_header: api-key
+  azure_swedencentral:
+    base_url_env: AZURE_AI_SWE_ENDPOINT
+    base_url_suffix: openai/v1/
+    api_key_env: AZURE_AI_SWE_API_KEY
+    api_key_header: api-key
+
+models:
+  Kimi-K2.6:
+    version: "2026-04-20"
+    license: Modified-MIT
+    price_per_1m: {input: 0.95, output: 4.00}
+    max_concurrency: 16  # long Q&A calls take ~40 s, so 8 in flight cannot use the token limit
+    expected_output_tokens: 1500  # used to estimate tokens for the client-side rate limit
+    # Azure limits per deployment: 20 requests and 20K tokens per minute. We stay at 90%.
+    deployments:
+      - {provider: azure_eastus2, name: Kimi-K2.6, rpm: 18, tpm: 18000}
+      - {provider: azure_swedencentral, name: Kimi-K2.6, rpm: 18, tpm: 18000}
+  gpt-5.6-sol:
+    version: "2026-07-09"
+    license: proprietary
+    price_per_1m: {input: 5.00, output: 30.00}
+    deployments:
+      - {provider: azure_eastus2, name: gpt-5.6-sol, rpm: 225, tpm: 225000}  # Azure: 250 / 250K per minute
+
+# Which model plays which role. Models whose outputs become training data must have a license that allows
+# training other models on them; proprietary models only score outputs and serve as baselines.
+roles:
+  generator: Kimi-K2.6
+  dpo_judge: Kimi-K2.6
+  customer_sim: Kimi-K2.6
+  eval_judge: gpt-5.6-sol
+  hosted_baseline: gpt-5.6-sol
+
+cache_dir: .cache/llm
+ledger_path: runs/cost_ledger.jsonl
+spending_cap_usd: 205      # stop all Azure calls above this estimated total
+max_concurrency: 16        # default per model
+max_retries: 10

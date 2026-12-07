@@ -1,0 +1,37 @@
+{
+  "reference_rater": "Qwen3.8-Max (second LLM judge, not a human)",
+  "judge": "gpt-5.6-sol",
+  "items": 100,
+  "criteria": {
+    "grounding": {
+      "n": 100,
+      "exact": 0.69,
+      "within_1": 0.91,
+      "spearman": 0.756,
+      "qwk": 0.744,
+      "perfect_vs_not_agreement": 0.85,
+      "mean_a": 4.07,
+      "mean_b": 4.22
+    },
+    "citation_support": {
+      "n": 100,
+      "exact": 0.61,
+      "within_1": 0.91,
+      "spearman": 0.736,
+      "qwk": 0.691,
+      "perfect_vs_not_agreement": 0.84,
+      "mean_a": 3.94,
+      "mean_b": 4.06
+    },
+    "answerability": {
+      "n": 100,
+      "exact": 0.84,
+      "within_1": 0.93,
+      "spearman": 0.452,
+      "qwk": 0.674,
+      "perfect_vs_not_agreement": 0.85,
+      "mean_a": 4.63,
+      "mean_b": 4.65
+    }
+  }
+}

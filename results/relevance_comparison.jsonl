@@ -1,0 +1,7 @@
+{"system": "bi-zeroshot", "pairs": 1874, "queries": 100, "ndcg@10": 0.9557}
+{"system": "bi-encoder", "pairs": 1874, "queries": 100, "ndcg@10": 0.9657}
+{"system": "cross-encoder", "pairs": 1874, "queries": 100, "ndcg@10": 0.9828, "accuracy": 0.889, "macro_f1": 0.646, "f1_complement": 0.0}
+{"system": "base-llm", "pairs": 1874, "queries": 100, "ndcg@10": 0.9295, "accuracy": 0.848, "macro_f1": 0.648, "f1_complement": 0.09}
+{"system": "sft-llm", "pairs": 1874, "queries": 100, "ndcg@10": 0.9717, "accuracy": 0.922, "macro_f1": 0.736, "f1_complement": 0.185}
+{"system": "dpo-llm", "pairs": 1874, "queries": 100, "ndcg@10": 0.9748, "accuracy": 0.93, "macro_f1": 0.746, "f1_complement": 0.216}
+{"system": "hosted", "pairs": 1874, "queries": 100, "ndcg@10": 0.9833, "accuracy": 0.936, "macro_f1": 0.803, "f1_complement": 0.415}

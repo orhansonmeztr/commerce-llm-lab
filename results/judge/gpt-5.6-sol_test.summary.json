@@ -1,0 +1,77 @@
+{
+  "file": "gpt-5.6-sol_test.jsonl",
+  "qa": {
+    "grounding": 4.942,
+    "citation_support": 4.961,
+    "answerability": 4.865,
+    "completeness": 4.954,
+    "conciseness": 4.997,
+    "all_5_share": 0.87,
+    "n": 585
+  },
+  "qa_by_type": {
+    "conflict": {
+      "grounding": 4.941,
+      "citation_support": 4.976,
+      "answerability": 4.941,
+      "completeness": 4.965,
+      "conciseness": 5.0,
+      "all_5_share": 0.918,
+      "n": 85
+    },
+    "listing": {
+      "grounding": 4.98,
+      "citation_support": 4.99,
+      "answerability": 4.94,
+      "completeness": 4.92,
+      "conciseness": 5.0,
+      "all_5_share": 0.92,
+      "n": 100
+    },
+    "mixed": {
+      "grounding": 4.91,
+      "citation_support": 4.96,
+      "answerability": 4.97,
+      "completeness": 4.95,
+      "conciseness": 5.0,
+      "all_5_share": 0.86,
+      "n": 100
+    },
+    "opinion": {
+      "grounding": 4.93,
+      "citation_support": 4.94,
+      "answerability": 5.0,
+      "completeness": 4.92,
+      "conciseness": 4.99,
+      "all_5_share": 0.87,
+      "n": 100
+    },
+    "reviews": {
+      "grounding": 4.96,
+      "citation_support": 4.99,
+      "answerability": 4.97,
+      "completeness": 5.0,
+      "conciseness": 4.99,
+      "all_5_share": 0.94,
+      "n": 100
+    },
+    "unanswerable": {
+      "grounding": 4.93,
+      "citation_support": 4.91,
+      "answerability": 4.38,
+      "completeness": 4.97,
+      "conciseness": 5.0,
+      "all_5_share": 0.72,
+      "n": 100
+    }
+  },
+  "summary": {
+    "faithfulness": 4.65,
+    "citation_support": 4.505,
+    "coverage": 4.89,
+    "balance": 4.935,
+    "all_5_share": 0.465,
+    "n": 200
+  },
+  "failed": 0
+}
