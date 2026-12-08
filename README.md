@@ -193,19 +193,20 @@ grounding and answerability of at least 4.
 
 | Metric | Result |
 |---|---|
-| Task success | **54 / 60 (90%; 95% interval 80-95%)** |
+| Task success | **55 / 60 (92%; 95% interval 82-96%)** |
 | Target product shown / answered about | 100% / 98% |
-| Customer turns per conversation (mean) | 3.8 |
-| Searches per conversation (mean) | 1.1 |
-| Judge on final answers: grounding / citation support / answerability | 4.72 / 4.60 / 4.92 |
-| Success by question type | conflict 7/7, listing 12/12, mixed 10/11, unanswerable 10/11, opinion 9/11, reviews 6/8 |
+| Customer turns per conversation (mean) | 3.9 |
+| Searches per conversation (mean) | 1.2 |
+| Judge on final answers: grounding / citation support / answerability | 4.75 / 4.60 / 4.97 |
+| Success by question type | conflict 7/7, listing 12/12, mixed 11/11, unanswerable 11/11, opinion 9/11, reviews 5/8 |
 
-Five failures were answer quality: two answers missed or misread a relevant review, two attributed a
-point to the wrong review or merged two reviewers, and one said the sources were silent although the
-listing answered the question. One was routing: the customer moved between shown products ("what about
-option 3?", then "back to option 1"), the router did not pick up the new product number, and the
-questions went to the previously selected product. A 3-conversation pilot found two agent bugs (budget
-ignored, a question routed as a goodbye) that were fixed before the full runs. The customer knows its
+Three failures were answer quality: one answer missed the most relevant review, and two attributed a
+point to the wrong review. Two were routing. In one, the router rewrote a search as bare measurements
+("~420g, waist 28-42in"), which retrieved jeans instead of climbing harnesses, and then routed the
+customer's pick of product 1, which came with a question about its stitching, as another search. In the
+other, the customer's closing thanks was routed as a question, so the final answer, which is what gets
+judged, was an unrequested product rundown. A 3-conversation pilot found two agent bugs (budget ignored, a
+question routed as a goodbye) that were fixed before the full runs. The customer knows its
 target, so this measures the assistant's search, routing and answers, not how well a real shopper can
 describe what they want.
 [`results/agent_simulation_summary.json`](results/agent_simulation_summary.json)
@@ -240,7 +241,10 @@ describe what they want.
   query, if intent is search"). For "tell me more about #1" the router left the question empty and copied
   that description into the query field, which the agent used as the question: 4 of 60 conversations
   wasted a turn on an answer about "search queries". Asking for null in unused fields and falling back to
-  the customer's own message fixed it (0 of 60 in the rerun reported here).
+  the customer's own message fixed it (0 of 60 in the rerun reported here). The router also kept the
+  product of earlier turns when the customer switched ("what about option 3?"), so the questions went to
+  the wrong product; an explicit mention in the latest message ("option 3", "#3", a shown brand) now
+  overrides the router's product number.
 - **The first agent ignored budgets.** A customer asking for $2,500 speakers got $49 ones, because dense
   retrieval matches the product type, not the price. A budget extracted by the router now filters search.
 

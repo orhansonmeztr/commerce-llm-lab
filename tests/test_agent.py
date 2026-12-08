@@ -113,3 +113,25 @@ def test_select_without_a_valid_number_asks_which_one():
     )
     assert backend.calls == [("search", "fryer")]
     assert "number" in state["history"][-1]["content"]
+
+
+def test_the_latest_explicit_mention_overrides_the_routers_product_number():
+    # The router kept product 2 although the customer asked about option 1.
+    _, backend = run(
+        [{"intent": "search", "query": "fryer"},
+         {"intent": "question", "product_number": 2, "question": "Is it loud?"},
+         {"intent": "question", "product_number": 2, "question": "Is it loud?"}],
+        ["fryer", "option 2, is it loud?", "What about option 1? Is it loud?"],
+    )  # fmt: skip
+    assert backend.calls[1:] == [("answer", "P2", "Is it loud?"), ("answer", "P1", "Is it loud?")]
+
+
+def test_mentioned_product():
+    shown = [{"brand": "Zor"}, {"brand": "Kel"}, {"brand": "Zor"}]
+    assert agent.mentioned_product("#2 looks weak. #1 seems right", shown) == 1
+    assert agent.mentioned_product("Number 3 looks promising", shown) == 3
+    assert agent.mentioned_product("the second one please", shown) == 2
+    assert agent.mentioned_product("how about the Kel?", shown) == 2
+    assert agent.mentioned_product("is the Zor quiet?", shown) is None  # two shown products share the brand
+    assert agent.mentioned_product("first time buying one, needs 3, 6 and 9 mm guards", shown) is None
+    assert agent.mentioned_product("option 7", shown) is None

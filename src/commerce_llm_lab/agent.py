@@ -9,6 +9,7 @@ conversation has a tool-call budget.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Protocol, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -17,6 +18,11 @@ MAX_TOOL_CALLS = 12
 TOOL_TIMEOUT_S = 300.0
 TOOL_ATTEMPTS = 2
 INTENTS = ("search", "select", "question", "summary", "end")
+_NUMBER_REF = re.compile(r"(?:\b(?:option|number|choice|item)\s*#?\s*|#)([1-9])\b", re.IGNORECASE)
+_ORDINAL_REF = re.compile(
+    r"\b(first|second|third|fourth|fifth)\s+(?:one|option|product|choice)\b", re.IGNORECASE
+)
+ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 
 
 class Backend(Protocol):
@@ -40,6 +46,21 @@ def transcript(history: list[dict]) -> str:
     return "\n".join(
         f"{'Customer' if m['role'] == 'customer' else 'Assistant'}: {m['content']}" for m in history
     )
+
+
+def mentioned_product(message: str, shown: list[dict]) -> int | None:
+    """Number of the shown product the message names last ("option 3", "#3", "the third one", or failing
+    that its brand), or None. The router model tends to keep the product of earlier turns, so an explicit
+    mention in the latest message wins."""
+    refs = [(m.start(), int(m.group(1))) for m in _NUMBER_REF.finditer(message)]
+    refs += [(m.start(), ORDINALS[m.group(1).lower()]) for m in _ORDINAL_REF.finditer(message)]
+    if not refs:
+        brands = [p["brand"].lower() for p in shown]
+        for n, brand in enumerate(brands, 1):
+            if brands.count(brand) == 1:
+                refs += [(m.start(), n) for m in re.finditer(rf"\b{re.escape(brand)}\b", message.lower())]
+    refs = [(pos, n) for pos, n in refs if 1 <= n <= len(shown)]
+    return max(refs)[1] if refs else None
 
 
 def format_products(products: list[dict]) -> str:
@@ -70,8 +91,8 @@ def build_graph(backend: Backend, call_tool):
         if intent == "end" and "?" in state["history"][-1]["content"]:  # a question is never a goodbye
             intent = "question"
         selected = state.get("selected")
-        number = r.get("product_number")
         shown = state.get("shown", [])
+        number = mentioned_product(state["history"][-1]["content"], shown) or r.get("product_number")
         if isinstance(number, int) and 1 <= number <= len(shown):
             selected = shown[number - 1]["product_id"]
         question = r.get("question") or state["history"][-1]["content"]

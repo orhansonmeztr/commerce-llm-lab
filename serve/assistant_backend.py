@@ -41,7 +41,8 @@ Return only JSON with these keys:
 - "intent": one of "search", "select", "question", "summary", "end"
 - "query": the search query when the intent is search, otherwise null
 - "max_price": the highest price in USD the customer will pay, or null if they gave none
-- "product_number": number of the shown product the customer means (1, 2, ...), or null
+- "product_number": number of the shown product the customer's LAST message is about (1, 2, ...), which
+  may differ from the product of earlier messages, or null
 - "question": the customer's question about that product, in their words, when the intent is question,
   otherwise null
 Intents:
