@@ -225,8 +225,16 @@ describe what they want.
   cite fewer sources (1.83 -> 1.46 per answer). Judge completeness fell from 4.33 to 4.22 (paired 95%
   interval of the change: -0.17 to -0.04), most on questions that need both the listing and the reviews
   (4.03 -> 3.70). The preference labeler's prompt calls any unsupported claim a serious problem but asks
-  for coverage only in passing, and the chosen answer was the shorter one in 57% of Q&A pairs. A labeler
-  that weighs missing information as heavily as invented information is the next thing to try.
+  for coverage only in passing, and the chosen answer was the shorter one in 57% of Q&A pairs.
+- **Fixing the labeler moved the cost, not removed it.** A second DPO run relabeled the same Q&A
+  candidates with a prompt that counts leaving out what matters as heavily as an invented claim (the
+  chosen answer was then the shorter one in 40% of pairs); summary pairs were unchanged. Q&A completeness
+  rose from 4.22 to 4.50 (paired 95% interval of the change: +0.21 to +0.34), above SFT. But answers grew
+  to 55 words and 2.5 citations, and summaries got worse although their pairs were identical:
+  faithfulness 4.25 -> 4.07 (-0.29 to -0.07), citation support -0.27 (-0.37 to -0.17). Q&A grounding
+  also fell slightly (-0.12 to -0.02). The Q&A preference for "say more" carried over to summaries, where
+  more claims meant more unsupported ones. The first DPO model is kept; the second run's numbers and
+  labeler prompt are in `results/dpo_v2_comparison.json`.
 - **Citation F1 is not citation quality.** After DPO, citation F1 against the generator's references fell
   (0.853 -> 0.818): precision rose (0.859 -> 0.928) and recall fell (0.846 -> 0.732), because the model
   cites fewer sources. The judge rated citation support higher (4.58 -> 4.76): what is cited supports the

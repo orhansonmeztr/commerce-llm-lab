@@ -55,6 +55,6 @@ roles:
 
 cache_dir: .cache/llm
 ledger_path: runs/cost_ledger.jsonl
-spending_cap_usd: 205      # stop all Azure calls above this estimated total
+spending_cap_usd: 215      # stop all Azure calls above this estimated total
 max_concurrency: 16        # default per model
 max_retries: 10
