@@ -3,17 +3,17 @@
   "errors": 0,
   "task_success": 0.9,
   "target_shown": 1.0,
-  "answered_target": 1.0,
+  "answered_target": 0.983,
   "ended_by_customer": 1.0,
-  "mean_customer_turns": 3.62,
+  "mean_customer_turns": 3.77,
   "mean_searches": 1.1,
   "judge_final_answer": {
-    "grounding": 4.617,
-    "citation_support": 4.5,
-    "answerability": 4.95,
-    "completeness": 4.083,
-    "conciseness": 4.917,
-    "all_5_share": 0.517,
+    "grounding": 4.717,
+    "citation_support": 4.6,
+    "answerability": 4.917,
+    "completeness": 4.117,
+    "conciseness": 4.9,
+    "all_5_share": 0.55,
     "n": 60
   }
 }

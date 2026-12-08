@@ -74,7 +74,7 @@ def build_graph(backend: Backend, call_tool):
         shown = state.get("shown", [])
         if isinstance(number, int) and 1 <= number <= len(shown):
             selected = shown[number - 1]["product_id"]
-        question = r.get("question") or r.get("query") or state["history"][-1]["content"]
+        question = r.get("question") or state["history"][-1]["content"]
         query = r.get("query") or state["history"][-1]["content"]
         max_price = r.get("max_price") if isinstance(r.get("max_price"), (int, float)) else None
         route = {"intent": intent, "query": query, "question": question, "max_price": max_price}

@@ -37,10 +37,14 @@ PRODUCTS SHOWN (numbered as the customer saw them)
 CONVERSATION
 {conversation}
 
-Return only JSON: {{"intent": "search" | "select" | "question" | "summary" | "end",
-"query": "search query, if intent is search", "max_price": the highest price in USD the customer will pay,
-or null if they gave none, "product_number": number of the product the customer means (1, 2, ...) or null,
-"question": "the customer's question about that product, if intent is question"}}
+Return only JSON with these keys:
+- "intent": one of "search", "select", "question", "summary", "end"
+- "query": the search query when the intent is search, otherwise null
+- "max_price": the highest price in USD the customer will pay, or null if they gave none
+- "product_number": number of the shown product the customer means (1, 2, ...), or null
+- "question": the customer's question about that product, in their words, when the intent is question,
+  otherwise null
+Intents:
 - search: the customer describes what they need or wants other options
 - select: the customer picks one shown product without asking anything about it yet
 - question: the customer asks something about one shown product

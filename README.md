@@ -23,6 +23,7 @@ search queries. "Judge" scores come from gpt-5.6-sol (1-5).
 | Invented citation ids | 0% | 0% | 0% | 0% |
 | Judge: Q&A grounding | 4.29 | 4.59 | **4.78** | 4.94 |
 | Judge: Q&A citation support | 4.31 | 4.58 | **4.76** | 4.96 |
+| Judge: Q&A completeness | 3.75 | **4.33** | 4.22 | 4.95 |
 | Judge: share of perfect Q&A answers | 27% | 51% | **55%** | 87% |
 | Judge: summary faithfulness | 3.58 | 3.60 | **4.25** | 4.65 |
 | Judge: summary citation support | 3.26 | 3.88 | **4.48** | 4.51 |
@@ -30,12 +31,21 @@ search queries. "Judge" scores come from gpt-5.6-sol (1-5).
 
 - Fine-tuning a 4B model got it close to the hosted model on grounding, and ahead of it at refusing
   questions the sources cannot answer (the hosted model answers 28% of those anyway).
-- SFT mostly fixed format and refusals; DPO fixed faithfulness, especially in review summaries.
+- SFT mostly fixed format and refusals; DPO fixed faithfulness, especially in review summaries, but made
+  answers shorter and less complete (see [What went wrong](#what-went-wrong-and-what-it-taught)).
+  Completeness is the largest remaining gap to the hosted model.
 - 4-bit AWQ serving is 3x smaller and 2.6x faster per request on an L4, with no measurable quality loss;
   on a consumer RTX 5070 Ti it answers in 0.38 s (p50).
 
 The hosted column is an upper reference, not a fair rival: it is a far larger model, and it is also the judge,
 so it grades its own answers.
+
+From base to SFT to SFT + DPO, every change in a mean judge score above has a paired 95% bootstrap
+interval that excludes zero, except summary faithfulness from base to SFT (3.58 -> 3.60, interval -0.11 to
+0.14).
+SFT and SFT + DPO do not differ on the answerability metrics (0.997 [0.991, 0.999] vs
+0.993 [0.987, 0.997]). Each stage was trained once, with one seed, so the intervals cover the choice of
+test items, not training variance. [`results/confidence_intervals.json`](results/confidence_intervals.json)
 
 ## Pipeline
 
@@ -117,6 +127,9 @@ The final model is the DPO adapter merged into the SFT model.
   Answerability is the weakest criterion. Most large gaps are answers that say the sources lack the
   information but still flag the question as answerable (our judge gives 1, Qwen 3-4), or that leave out
   a relevant review (Qwen 3, our judge 5). This is agreement between two LLMs, not human agreement.
+  The 100 answers come from the base models of the bake-off, which are weaker and more varied than the
+  fine-tuned systems (whose scores are mostly 4-5), so agreement on the final systems' answers is not
+  measured directly.
   The check also exposed a rubric bug: empty answers got 1 on every criterion. That was fixed, and empty
   answers are now reported as their own metric.
   [`results/judge_agreement_second_llm.json`](results/judge_agreement_second_llm.json)
@@ -131,14 +144,16 @@ Full numbers: [`results/test_scores_auto.jsonl`](results/test_scores_auto.jsonl)
 | Bi-encoder, zero-shot (bge-small, 33M) | 0.956 | - | - | |
 | Bi-encoder, fine-tuned | 0.966 | - | - | ~1,400 pairs/s |
 | **Cross-encoder, fine-tuned (bge-reranker-base, 278M)** | **0.983** | 0.889 | 0.646 | ~780 pairs/s |
-| Base LLM (Qwen3-4B) | 0.930 | 0.848 | 0.648 | |
-| SFT LLM | 0.972 | 0.922 | 0.736 | |
-| **SFT + DPO LLM (final model)** | 0.975 | **0.930** | **0.746** | |
+| Base LLM (Qwen3-4B) | 0.945 | 0.848 | 0.648 | |
+| SFT LLM | 0.978 | 0.922 | 0.736 | |
+| **SFT + DPO LLM (final model)** | 0.979 | **0.930** | **0.746** | |
 | Hosted gpt-5.6-sol | 0.983 | 0.936 | 0.803 | |
 
 The 278M cross-encoder ranks as well as the hosted model; the fine-tuned LLMs are better labelers, because
 the cross-encoder never predicts the rare complement class (2% of the data, 18 test pairs). nDCG is high
-for all approaches because 5 of each query's 20 candidates come from other categories.
+for all approaches because 5 of each query's 20 candidates come from other categories. An LLM gives one of
+four labels, so many candidates tie; its nDCG is the mean over 100 random orders of the tied candidates
+(a fixed order moved it by up to 0.02).
 [`results/relevance_comparison.jsonl`](results/relevance_comparison.jsonl)
 
 ## Serving
@@ -178,18 +193,21 @@ grounding and answerability of at least 4.
 
 | Metric | Result |
 |---|---|
-| Task success | **54 / 60 (90%)** |
-| Target product shown / answered about | 100% / 100% |
-| Customer turns per conversation (mean) | 3.6 |
+| Task success | **54 / 60 (90%; 95% interval 80-95%)** |
+| Target product shown / answered about | 100% / 98% |
+| Customer turns per conversation (mean) | 3.8 |
 | Searches per conversation (mean) | 1.1 |
-| Judge on final answers: grounding / citation support / answerability | 4.62 / 4.50 / 4.95 |
+| Judge on final answers: grounding / citation support / answerability | 4.72 / 4.60 / 4.92 |
 | Success by question type | conflict 7/7, listing 12/12, mixed 10/11, unanswerable 10/11, opinion 9/11, reviews 6/8 |
 
-All six failures were answer quality, not search or routing: four answers missed or misread a relevant
-review, one merged two reviews into one, and one said the sources were silent although the listing
-answered the question. A 3-conversation pilot found two agent bugs (budget ignored, a question routed as
-a goodbye) that were fixed before the full runs. The customer knows its target, so this measures the
-assistant's search, routing and answers, not how well a real shopper can describe what they want.
+Five failures were answer quality: two answers missed or misread a relevant review, two attributed a
+point to the wrong review or merged two reviewers, and one said the sources were silent although the
+listing answered the question. One was routing: the customer moved between shown products ("what about
+option 3?", then "back to option 1"), the router did not pick up the new product number, and the
+questions went to the previously selected product. A 3-conversation pilot found two agent bugs (budget
+ignored, a question routed as a goodbye) that were fixed before the full runs. The customer knows its
+target, so this measures the assistant's search, routing and answers, not how well a real shopper can
+describe what they want.
 [`results/agent_simulation_summary.json`](results/agent_simulation_summary.json)
 
 ## What went wrong, and what it taught
@@ -202,14 +220,27 @@ assistant's search, routing and answers, not how well a real shopper can describ
 - **Thinking models need a budget.** Kimi-K2.6 with thinking on spent its whole 8K-token budget reasoning
   over four candidates and never answered. Asking for the counts and problems inside the JSON, before each
   score, with thinking off, worked and cost a tenth as much.
-- **Citation F1 is not citation quality.** After DPO, agreement with the generator's citations fell
-  (0.853 -> 0.818) while the judge rated citation support higher (4.58 -> 4.76).
+- **DPO traded completeness for faithfulness.** DPO answers are shorter (36 -> 30 words on average) and
+  cite fewer sources (1.83 -> 1.46 per answer). Judge completeness fell from 4.33 to 4.22 (paired 95%
+  interval of the change: -0.17 to -0.04), most on questions that need both the listing and the reviews
+  (4.03 -> 3.70). The preference labeler's prompt calls any unsupported claim a serious problem but asks
+  for coverage only in passing, and the chosen answer was the shorter one in 57% of Q&A pairs. A labeler
+  that weighs missing information as heavily as invented information is the next thing to try.
+- **Citation F1 is not citation quality.** After DPO, citation F1 against the generator's references fell
+  (0.853 -> 0.818): precision rose (0.859 -> 0.928) and recall fell (0.846 -> 0.732), because the model
+  cites fewer sources. The judge rated citation support higher (4.58 -> 4.76): what is cited supports the
+  claims, but less is covered.
 - **The agent forgot what the customer picked.** The first full run had no "pick a product" step: "I'm
   interested in option 1" was routed as a new search, which cleared the choice and listed products again.
   It happened 30 times in 21 of 60 conversations and still scored 58/60, because the simulated customer
   simply picked again. A `select` intent fixed it (6 re-lists left, all after the customer asked for
   other options; searches per conversation 1.5 -> 1.1). The task-success metric had not noticed the bug,
   which only showed up in the transcripts.
+- **The router copied its own instructions.** Its JSON schema described each field in words ("search
+  query, if intent is search"). For "tell me more about #1" the router left the question empty and copied
+  that description into the query field, which the agent used as the question: 4 of 60 conversations
+  wasted a turn on an answer about "search queries". Asking for null in unused fields and falling back to
+  the customer's own message fixed it (0 of 60 in the rerun reported here).
 - **The first agent ignored budgets.** A customer asking for $2,500 speakers got $49 ones, because dense
   retrieval matches the product type, not the price. A budget extracted by the router now filters search.
 
@@ -231,7 +262,7 @@ local files. Copy between the two with `modal volume put commerce-llm-lab <local
 
 ```bash
 uv sync
-cp .env.example .env                 # Azure endpoints and keys
+cp .env.example .env                 # Azure endpoints and keys (Alibaba only for the judge check)
 uv run pytest
 
 # 1. Data (LLM calls are cached on disk, so re-runs on the same machine are free)
@@ -274,6 +305,12 @@ uv run modal run train/modal_app.py::dpo_cli --model runs/sft-qwen3-4b/merged --
 uv run python scripts/hosted_baseline.py data/generated/v1/eval/all_test.jsonl runs/hosted/gpt-5.6-sol_test.jsonl
 uv run python scripts/score_outputs.py --task qa --split test runs/sft/sft-qwen3-4b_test.jsonl
 uv run python scripts/judge_outputs.py --split test --qa-per-type 100 runs/sft/sft-qwen3-4b_test.jsonl
+uv run python scripts/confidence_intervals.py     # after the files are copied to results/
+
+# Judge check against a second LLM (needs the bake-off outputs in runs/bakeoff/)
+uv run python scripts/make_calibration_items.py
+uv run python scripts/rate_calibration.py
+uv run python scripts/judge_agreement.py
 
 # 5. Relevance encoders
 uv run modal run train/modal_app.py::relevance_cli --kind bi --model BAAI/bge-small-en-v1.5
@@ -301,6 +338,7 @@ regenerated, from the committed judgments in [`results/judge/`](results/judge/).
 
 - Synthetic data: real reviews and questions are messier.
 - The judge is an LLM, checked against a second LLM, not against human ratings.
+- One training run per stage (one seed); confidence intervals cover test-item sampling only.
 - The hosted baseline is also the judge.
 - Complement relevance results rest on 18 test pairs.
 - English only.

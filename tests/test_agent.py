@@ -64,13 +64,15 @@ def test_question_without_a_chosen_product_asks_which_one():
     assert "number" in state["history"][-1]["content"]
 
 
-def test_question_falls_back_to_the_query_field_and_unknown_intents_search():
+def test_question_without_a_question_field_uses_the_customer_message_and_unknown_intents_search():
+    # The router once copied its schema text into "query"; a question must never be taken from there.
     _, backend = run(
-        [{"intent": "dance"}, {"intent": "question", "product_number": 1, "query": "Dishwasher safe?"}],
-        ["fryer", "dishwasher safe?"],
-    )
+        [{"intent": "dance"},
+         {"intent": "question", "product_number": 1, "query": "search query, if intent is search"}],
+        ["fryer", "Is #1 dishwasher safe?"],
+    )  # fmt: skip
     assert backend.calls[0][0] == "search"
-    assert backend.calls[1] == ("answer", "P1", "Dishwasher safe?")
+    assert backend.calls[1] == ("answer", "P1", "Is #1 dishwasher safe?")
 
 
 def test_tool_budget_stops_tool_calls():
